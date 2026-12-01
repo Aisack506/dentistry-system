@@ -14,6 +14,8 @@ import jwt
 from jwt.exceptions import InvalidTokenError
 
 from .redis_client import get_redis_client
+from ..modules.patients.repositories import PatientRepository
+from ..modules.patients.services import PatientService
 from ..shared.enums import UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -26,8 +28,15 @@ def get_user_services(db: Annotated[AsyncSession, Depends(get_async_db)]) -> Use
 def get_auth_services(db: Annotated[AsyncSession, Depends(get_async_db)]) -> AuthService:
     user_repo = UserRepository(db)
     auth_repo = AuthRepository(db)
-    auth_services = AuthService(db=db, user_repo=user_repo, auth_repo=auth_repo)
+    patient_repo = PatientRepository(db)
+    patient_service =  PatientService(db=db, patient_repo=patient_repo)
+    auth_services = AuthService(db=db, user_repo=user_repo, auth_repo=auth_repo, patient_service=patient_service)
     return auth_services
+
+def get_patient_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> PatientService:
+    patient_repo = PatientRepository(db)
+    return PatientService(db=db, patient_repo=patient_repo)
+
 
 async def get_current_user(
         service: Annotated[UserService, Depends(get_user_services)],
@@ -90,9 +99,30 @@ def get_current_active_user(current_user: Annotated[User, Depends(get_current_us
 
     return current_user
 
+def get_current_patient(current_user: Annotated[User, Depends(get_current_active_user)]) -> User:
+    if current_user.role != UserRole.PATIENT:
+        raise HTTPException(status_code=403,
+                            detail="Not enough permissions",
+                            headers={"WWW-Authenticate": "Bearer"})
+    return current_user
+
 def get_current_admin_user(current_user: Annotated[User, Depends(get_current_active_user)]) -> User:
     if current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=403,
                             detail="Not enough permissions - needed permission: admin",
                             headers={"WWW-Authenticate": "Bearer"})
     return current_user
+
+def require_roles(*allowed_roles: UserRole):
+    async def role_checker(
+        current_user: Annotated[User, Depends(get_current_active_user)],
+    ) -> User:
+        if current_user.role not in allowed_roles:
+            raise HTTPException(
+                status_code=403,
+                detail="Not enough permissions",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return current_user
+
+    return role_checker

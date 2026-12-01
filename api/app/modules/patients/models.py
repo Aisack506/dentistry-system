@@ -18,8 +18,6 @@ class Patient(Base):
         nullable=False,
     )
     birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    allergies: Mapped[str | None] = mapped_column(Text, nullable=True)
-    medical_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     attended_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
     no_show_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
 

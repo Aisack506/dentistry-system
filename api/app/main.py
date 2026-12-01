@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-
+import app.model_registry  # noqa: F401
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from app.core.rate_limiter import limiter
@@ -13,6 +13,7 @@ import secrets
 from app.core.redis_client import close_redis, get_redis_client
 
 from app.modules.auth.controller import router as auth_router
+from app.modules.patients.controllers import router as patient_router
 # from app.modules.users_clinic.controllers import router as users_clinic_router
 # from app.modules.appointments.controllers import router as appointments_router
 # from app.modules.clinical.controllers import router as clinical_router
@@ -81,6 +82,7 @@ async def root():
 
 
 app.include_router(auth_router)
+app.include_router(patient_router)
 # app.include_router(users_clinic_router)
 # app.include_router(appointments_router)
 # app.include_router(clinical_router)

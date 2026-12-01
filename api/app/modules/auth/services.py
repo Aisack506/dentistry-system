@@ -18,7 +18,9 @@ import secrets
 import logging
 
 from .schemas import Register
-from ...shared.enums import UserRole
+from app.modules.patients.schemas import PatientCreate
+from app.modules.patients.services import PatientService
+from app.shared.enums import UserRole
 
 logger = logging.getLogger(__name__)
 
@@ -27,15 +29,20 @@ crypto = CryptContext(schemes=["argon2", "pbkdf2_sha256"], deprecated="auto")
 
 class AuthService:
 
-    def __init__(self, db: AsyncSession, auth_repo: AuthRepository, user_repo: UserRepository):
+    def __init__(self, db: AsyncSession, auth_repo: AuthRepository, user_repo: UserRepository, patient_service: PatientService,):
         self.db = db
         self.auth_repo = auth_repo
         self.user_repo = user_repo
+        self.patient_service = patient_service
 
     async def register(self, data: Register, request: Request):
         try:
-            collision: User | None = await self.user_repo.get_user_by_email(data.email)
-            if collision is not None:
+            email_collision: int | None = await self.user_repo.get_user_id_by_email(data.email)
+            if email_collision is not None:
+                raise ServiceError(status_code=409, detail="User already exists")
+
+            document_id_collision: int | None = await self.user_repo.get_user_id_by_document_id(data.document_id)
+            if document_id_collision is not None:
                 raise ServiceError(status_code=409, detail="User already exists")
 
             data_user = {
@@ -48,6 +55,15 @@ class AuthService:
             }
             user = await self.auth_repo.register_user(data_user)
             await self.db.flush()
+
+            patient_payload = PatientCreate(
+                user_id=user.id,
+                birth_date=getattr(data, "birth_date", None),
+            )
+            await self.patient_service.create_patient_profile(
+                payload=patient_payload,
+                commit=False,
+            )
 
             # Get device info
             ip_address = request.headers.get("x-forwarded-for") or request.client.host if request.client else "unknown"

@@ -13,6 +13,20 @@ class UserRepository:
         result = await self.db.execute(stmt)
         return result.scalars().first()
 
+    async def get_user_id_by_email(self, email: str, only_active: bool = False) -> int | None:
+        stmt = select(User.id).where(User.email == email)
+        if only_active:
+            stmt = stmt.where(User.is_active.is_(True))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_user_id_by_document_id(self, document_id: str, only_active: bool = False) -> int | None:
+        stmt = select(User.id).where(User.document_id == document_id)
+        if only_active:
+            stmt = stmt.where(User.is_active.is_(True))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def get_user_by_id(self, user_id: int, only_active:bool=False) -> User:
         stmt = select(User).where(User.id == user_id)
         if only_active:

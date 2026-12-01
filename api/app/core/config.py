@@ -9,10 +9,13 @@ class Settings(BaseSettings):
 
     RATE_LIMIT: str = "5/minute"
     REFRESH_RATE_LIMIT: str = "20/minute"
-
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     REDIS_URL: str
     ISSUER: str
     DEBUG: bool = True
+    SECRET_KEY: str
+    ALGORITHM: str = "HS256"
 
     @property
     def cors_origins_list(self) -> list[str]:

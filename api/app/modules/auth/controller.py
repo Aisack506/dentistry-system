@@ -170,7 +170,7 @@ async def logout_all(service:Annotated[AuthService, Depends(get_auth_services)],
 
 
 
-@router.post("/clean-up-refresh-tokens", status_code=204, dependencies=[Security(get_current_admin_user,scopes=["users:manager"])])
+@router.post("/clean-up-refresh-tokens", status_code=204, dependencies=[Security(get_current_admin_user)])
 async def clean_up_refresh_tokens(service:Annotated[AuthService, Depends(get_auth_services)]):
     try:
         await service.clean_up_expired_tokens()
