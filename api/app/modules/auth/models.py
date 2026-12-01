@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-
 from sqlalchemy import Boolean, Enum, String, Integer, ForeignKey, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
@@ -25,6 +24,11 @@ class User(TimestampMixin, Base):
 
     patient_profile = relationship("Patient", back_populates="user", uselist=False)
     doctor_profile = relationship("Doctor", back_populates="user", uselist=False)
+    refresh_tokens = relationship(
+        "RefreshToken",
+        back_populates="owner",
+        cascade="all, delete-orphan",
+    )
 
 class RefreshToken(Base):
     __tablename__ = "refresh_token"
