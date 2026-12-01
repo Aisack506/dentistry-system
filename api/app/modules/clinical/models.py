@@ -16,7 +16,12 @@ class OdontogramEntry(Base):
         nullable=False,
     )
     appointment_id: Mapped[int | None] = mapped_column(
-        ForeignKey("appointments.id", ondelete="SET NULL"),
+        ForeignKey(
+            "appointments.id",
+            name="fk_odontogram_entries_appointment_id",
+            ondelete="SET NULL",
+            use_alter=True,
+        ),
         nullable=True,
     )
     doctor_id: Mapped[int] = mapped_column(

@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.auth.repositories import AuthRepository
 from app.core.exceptions import ServiceError
-from repositories import UserRepository
+from app.modules.users.repositories import UserRepository
 from app.modules.auth.models import User
 import logging
 

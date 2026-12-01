@@ -14,7 +14,7 @@ if str(API_DIR) not in sys.path:
 
 from app.core.config import settings  # noqa: E402
 from app.core.database import Base  # noqa: E402
-import app.models_registry  # noqa: F401, E402
+import app.model_registry  # noqa: F401, E402
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
