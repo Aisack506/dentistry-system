@@ -14,6 +14,8 @@ import jwt
 from jwt.exceptions import InvalidTokenError
 
 from .redis_client import get_redis_client
+from ..modules.catalog.repositories import CatalogRepository
+from ..modules.catalog.services import CatalogService
 from ..modules.doctors.repositories import DoctorRepository
 from ..modules.doctors.services import DoctorService
 from ..modules.patients.repositories import PatientRepository
@@ -45,6 +47,10 @@ def get_doctor_service(
     doctor_repo = DoctorRepository(db)
     user_repo = UserRepository(db)
     return DoctorService(db=db, doctor_repo=doctor_repo, user_repo=user_repo)
+
+def get_catalog_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> CatalogService:
+    catalog_repo = CatalogRepository(db)
+    return CatalogService(db=db, catalog_repo=catalog_repo)
 
 
 async def get_current_user(
