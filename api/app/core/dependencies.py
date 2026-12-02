@@ -1,6 +1,8 @@
 import redis.asyncio as aioredis
 from fastapi import HTTPException, Depends
 from fastapi.security import OAuth2PasswordBearer
+from starlette import status
+
 from app.modules.auth.models import User
 from sqlalchemy.ext.asyncio import AsyncSession
 from .database import get_async_db
@@ -12,17 +14,28 @@ from app.modules.users.repositories import UserRepository
 from app.modules.auth.repositories import AuthRepository
 import jwt
 from jwt.exceptions import InvalidTokenError
-
+from dataclasses import dataclass
 from .redis_client import get_redis_client
-from ..modules.catalog.repositories import CatalogRepository
-from ..modules.catalog.services import CatalogService
-from ..modules.doctors.repositories import DoctorRepository
-from ..modules.doctors.services import DoctorService
-from ..modules.patients.repositories import PatientRepository
-from ..modules.patients.services import PatientService
-from ..shared.enums import UserRole
+from app.modules.catalog.repositories import CatalogRepository
+from app.modules.catalog.services import CatalogService
+from app.modules.clinical.repositories import ClinicalRepository
+from app.modules.clinical.services import ClinicalService
+from app.modules.doctors.repositories import DoctorRepository
+from app.modules.doctors.services import DoctorService
+from app.modules.patients.repositories import PatientRepository
+from app.modules.patients.services import PatientService
+from app.shared.enums import UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+@dataclass(frozen=True)
+class ClinicalActor:
+    user: User
+    doctor_id: int | None
+
+    @property
+    def is_admin(self) -> bool:
+        return self.user.role == UserRole.ADMIN
 
 def get_user_services(db: Annotated[AsyncSession, Depends(get_async_db)]) -> UserService:
     user_repo = UserRepository(db)
@@ -51,6 +64,10 @@ def get_doctor_service(
 def get_catalog_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> CatalogService:
     catalog_repo = CatalogRepository(db)
     return CatalogService(db=db, catalog_repo=catalog_repo)
+
+def get_clinical_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> ClinicalService:
+    clinical_repo = ClinicalRepository(db)
+    return ClinicalService(db=db, clinical_repo=clinical_repo)
 
 
 async def get_current_user(
@@ -135,6 +152,32 @@ def get_current_admin_user(current_user: Annotated[User, Depends(get_current_act
                             detail="Not enough permissions - needed permission: admin",
                             headers={"WWW-Authenticate": "Bearer"})
     return current_user
+
+async def get_clinical_actor(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    clinical_service: Annotated[ClinicalService, Depends(get_clinical_service)],
+) -> ClinicalActor:
+    if current_user.role == UserRole.ADMIN:
+        return ClinicalActor(user=current_user, doctor_id=None)
+
+    if current_user.role == UserRole.DOCTOR:
+        if clinical_service.doctor_repo is None:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Doctor repository is not configured",
+            )
+        doctor = await clinical_service.doctor_repo.get_by_user_id(current_user.id)
+        if doctor is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Doctor profile not found for current user",
+            )
+        return ClinicalActor(user=current_user, doctor_id=doctor.id)
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Only doctors or administrators can access clinical records",
+    )
 
 def require_roles(*allowed_roles: UserRole):
     async def role_checker(
