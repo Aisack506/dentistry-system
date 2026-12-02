@@ -20,12 +20,11 @@ class Doctor(Base):
     __tablename__ = "doctors"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    user_id: Mapped[int] = mapped_column(
+    user_id: Mapped[    int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
     )
-    license_number: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
     bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
 
@@ -33,17 +32,6 @@ class Doctor(Base):
     specialties = relationship("DoctorSpecialty", back_populates="doctor", cascade="all, delete-orphan")
     schedules = relationship("DoctorSchedule", back_populates="doctor", cascade="all, delete-orphan")
     schedule_exceptions = relationship("ScheduleException", back_populates="doctor")
-
-
-class Specialty(Base):
-    __tablename__ = "specialties"
-
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    doctors = relationship("DoctorSpecialty", back_populates="specialty")
-    procedures = relationship("Procedure", back_populates="specialty")
 
 
 class DoctorSpecialty(Base):

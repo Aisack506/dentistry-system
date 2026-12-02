@@ -14,6 +14,8 @@ import jwt
 from jwt.exceptions import InvalidTokenError
 
 from .redis_client import get_redis_client
+from ..modules.doctors.repositories import DoctorRepository
+from ..modules.doctors.services import DoctorService
 from ..modules.patients.repositories import PatientRepository
 from ..modules.patients.services import PatientService
 from ..shared.enums import UserRole
@@ -36,6 +38,13 @@ def get_auth_services(db: Annotated[AsyncSession, Depends(get_async_db)]) -> Aut
 def get_patient_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> PatientService:
     patient_repo = PatientRepository(db)
     return PatientService(db=db, patient_repo=patient_repo)
+
+def get_doctor_service(
+    db: Annotated[AsyncSession, Depends(get_async_db)],
+) -> DoctorService:
+    doctor_repo = DoctorRepository(db)
+    user_repo = UserRepository(db)
+    return DoctorService(db=db, doctor_repo=doctor_repo, user_repo=user_repo)
 
 
 async def get_current_user(
@@ -105,6 +114,14 @@ def get_current_patient(current_user: Annotated[User, Depends(get_current_active
                             detail="Not enough permissions",
                             headers={"WWW-Authenticate": "Bearer"})
     return current_user
+
+def get_current_doctor(current_user: Annotated[User, Depends(get_current_active_user)]) -> User:
+    if current_user.role != UserRole.DOCTOR:
+        raise HTTPException(status_code=403,
+                            detail="Not enough permissions",
+                            headers={"WWW-Authenticate": "Bearer"})
+    return current_user
+
 
 def get_current_admin_user(current_user: Annotated[User, Depends(get_current_active_user)]) -> User:
     if current_user.role != UserRole.ADMIN:

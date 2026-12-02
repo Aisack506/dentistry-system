@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
+    MAX_AVAILABILITY_RANGE_DAYS: int = 31
 
     @property
     def cors_origins_list(self) -> list[str]:
