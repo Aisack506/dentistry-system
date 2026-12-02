@@ -24,6 +24,8 @@ from app.modules.doctors.services import DoctorService
 from app.modules.patients.repositories import PatientRepository
 from app.modules.patients.services import PatientService
 from app.shared.enums import UserRole
+from ..modules.billing.repositories import BillingRepository
+from ..modules.billing.services import BillingService
 from ..modules.clinical.schemas import ClinicalActor
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -38,7 +40,9 @@ def get_auth_services(db: Annotated[AsyncSession, Depends(get_async_db)]) -> Aut
     auth_repo = AuthRepository(db)
     patient_repo = PatientRepository(db)
     patient_service =  PatientService(db=db, patient_repo=patient_repo)
-    auth_services = AuthService(db=db, user_repo=user_repo, auth_repo=auth_repo, patient_service=patient_service)
+    billing_repo = BillingRepository(db)
+    billing_service = BillingService(db=db, billing_repo=billing_repo)
+    auth_services = AuthService(db=db, user_repo=user_repo, auth_repo=auth_repo, patient_service=patient_service, billing_service=billing_service)
     return auth_services
 
 def get_patient_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> PatientService:
@@ -60,6 +64,9 @@ def get_clinical_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> 
     clinical_repo = ClinicalRepository(db)
     return ClinicalService(db=db, clinical_repo=clinical_repo)
 
+def get_billing_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> BillingService:
+    billing_repo = BillingRepository(db)
+    return BillingService(db=db, billing_repo=billing_repo)
 
 async def get_current_user(
         service: Annotated[UserService, Depends(get_user_services)],

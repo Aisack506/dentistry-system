@@ -21,6 +21,7 @@ from .schemas import Register
 from app.modules.patients.schemas import PatientCreate
 from app.modules.patients.services import PatientService
 from app.shared.enums import UserRole
+from ..billing.services import BillingService
 
 logger = logging.getLogger(__name__)
 
@@ -29,11 +30,12 @@ crypto = CryptContext(schemes=["argon2", "pbkdf2_sha256"], deprecated="auto")
 
 class AuthService:
 
-    def __init__(self, db: AsyncSession, auth_repo: AuthRepository, user_repo: UserRepository, patient_service: PatientService,):
+    def __init__(self, db: AsyncSession, auth_repo: AuthRepository, user_repo: UserRepository, patient_service: PatientService, billing_service: BillingService):
         self.db = db
         self.auth_repo = auth_repo
         self.user_repo = user_repo
         self.patient_service = patient_service
+        self.billing_service = billing_service
 
     async def register(self, data: Register, request: Request):
         try:
@@ -56,14 +58,17 @@ class AuthService:
             user = await self.auth_repo.register_user(data_user)
             await self.db.flush()
 
+            # Create patient
             patient_payload = PatientCreate(
                 user_id=user.id,
                 birth_date=getattr(data, "birth_date", None),
             )
-            await self.patient_service.create_patient_profile(
+            patient = await self.patient_service.create_patient_profile(
                 payload=patient_payload,
                 commit=False,
             )
+            # Create PatientAccount
+            await self.billing_service.initialize_account_for_patient(patient_id=patient.id)
 
             # Get device info
             ip_address = request.headers.get("x-forwarded-for") or request.client.host if request.client else "unknown"
