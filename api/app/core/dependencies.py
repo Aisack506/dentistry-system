@@ -14,7 +14,6 @@ from app.modules.users.repositories import UserRepository
 from app.modules.auth.repositories import AuthRepository
 import jwt
 from jwt.exceptions import InvalidTokenError
-from dataclasses import dataclass
 from .redis_client import get_redis_client
 from app.modules.catalog.repositories import CatalogRepository
 from app.modules.catalog.services import CatalogService
@@ -25,17 +24,9 @@ from app.modules.doctors.services import DoctorService
 from app.modules.patients.repositories import PatientRepository
 from app.modules.patients.services import PatientService
 from app.shared.enums import UserRole
+from ..modules.clinical.schemas import ClinicalActor
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
-
-@dataclass(frozen=True)
-class ClinicalActor:
-    user: User
-    doctor_id: int | None
-
-    @property
-    def is_admin(self) -> bool:
-        return self.user.role == UserRole.ADMIN
 
 def get_user_services(db: Annotated[AsyncSession, Depends(get_async_db)]) -> UserService:
     user_repo = UserRepository(db)

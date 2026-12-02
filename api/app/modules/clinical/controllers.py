@@ -45,7 +45,6 @@ async def list_odontogram_entries(
         limit=limit,
     )
 
-
 @router.get("/odontogram/{entry_id}", response_model=OdontogramEntryResponse)
 async def get_odontogram_entry_by_id(
     entry_id: int,

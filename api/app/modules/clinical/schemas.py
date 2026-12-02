@@ -1,12 +1,21 @@
 import re
+from dataclasses import dataclass
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-
-from app.shared.enums import OdontogramEntryType, ToothSurface
+from app.modules.auth.models import User
+from app.shared.enums import OdontogramEntryType, ToothSurface, UserRole
 
 # Dientes FDI válidos: permanentes (11-18, 21-28, 31-38, 41-48) y temporales (51-55, 61-65, 71-75, 81-85)
 _FDI_TOOTH_REGEX = re.compile(r"^(?:[1-4][1-8]|[5-8][1-5])$")
 
+@dataclass(frozen=True)
+class ClinicalActor:
+    user: User
+    doctor_id: int | None
+
+    @property
+    def is_admin(self) -> bool:
+        return self.user.role == UserRole.ADMIN
 
 class PrescriptionItem(BaseModel):
     medication: str = Field(..., min_length=1, max_length=160)

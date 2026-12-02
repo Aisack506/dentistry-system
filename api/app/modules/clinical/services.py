@@ -1,10 +1,7 @@
 import logging
 from typing import Any
-
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.core.dependencies import ClinicalActor
 from app.core.exceptions import ServiceError
 from app.modules.clinical.models import ClinicalNote, OdontogramEntry, Prescription
 from app.modules.clinical.repositories import ClinicalRepository
@@ -14,7 +11,7 @@ from app.modules.clinical.schemas import (
     OdontogramEntryCreate,
     OdontogramEntryUpdate,
     PrescriptionCreate,
-    PrescriptionUpdate,
+    PrescriptionUpdate, ClinicalActor,
 )
 
 logger = logging.getLogger(__name__)
