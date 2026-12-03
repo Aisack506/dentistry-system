@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     MAX_AVAILABILITY_RANGE_DAYS: int = 31
 
+    RESEND_API_KEY: str
+    MAIL_FROM: str
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]

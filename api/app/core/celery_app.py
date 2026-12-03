@@ -17,7 +17,6 @@ celery_app.conf.update(
     enable_utc=True,
 )
 
-# Busca automáticamente archivos tasks.py dentro de cada módulo indicado
 celery_app.autodiscover_tasks([
     "app.modules.auth",
     "app.modules.appointments",
@@ -25,5 +24,12 @@ celery_app.autodiscover_tasks([
 ])
 
 celery_app.conf.beat_schedule = {
-
+    "send-24h-attendance-reminders": {
+        "task": "app.modules.appointments.tasks.send_24h_attendance_reminders",
+        "schedule": crontab(minute="*/15"),
+        "kwargs": {
+            "hours_ahead": 24,
+            "window_minutes": 15,
+        },
+    },
 }

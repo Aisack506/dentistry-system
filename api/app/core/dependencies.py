@@ -2,7 +2,6 @@ import redis.asyncio as aioredis
 from fastapi import HTTPException, Depends
 from fastapi.security import OAuth2PasswordBearer
 from starlette import status
-
 from app.modules.auth.models import User
 from sqlalchemy.ext.asyncio import AsyncSession
 from .database import get_async_db
@@ -24,6 +23,8 @@ from app.modules.doctors.services import DoctorService
 from app.modules.patients.repositories import PatientRepository
 from app.modules.patients.services import PatientService
 from app.shared.enums import UserRole
+from ..modules.appointments.repositories import AppointmentRepository
+from ..modules.appointments.services import AppointmentService
 from ..modules.billing.repositories import BillingRepository
 from ..modules.billing.services import BillingService
 from ..modules.clinical.schemas import ClinicalActor
@@ -67,6 +68,17 @@ def get_clinical_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> 
 def get_billing_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> BillingService:
     billing_repo = BillingRepository(db)
     return BillingService(db=db, billing_repo=billing_repo)
+
+def get_appointment_service(db: Annotated[AsyncSession, Depends(get_async_db)]) -> AppointmentService:
+    appointment_repo = AppointmentRepository(db)
+    doctor_service = DoctorService(db=db, doctor_repo=DoctorRepository(db))
+    billing_service = BillingService(db=db, billing_repo=BillingRepository(db))
+    return AppointmentService(
+        db=db,
+        appointment_repo=appointment_repo,
+        doctor_service=doctor_service,
+        billing_service=billing_service,
+    )
 
 async def get_current_user(
         service: Annotated[UserService, Depends(get_user_services)],
