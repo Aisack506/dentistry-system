@@ -32,8 +32,11 @@ class TreatmentPlan(TimestampMixin, Base):
         nullable=False,
     )
 
-    items = relationship("TreatmentPlanItem", back_populates="treatment_plan", cascade="all, delete-orphan")
-    payments = relationship("Payment", back_populates="treatment_plan")
+    items = relationship(
+        "TreatmentPlanItem",
+        back_populates="treatment_plan",
+        cascade="all, delete-orphan",
+    )
 
 
 class TreatmentPlanItem(TimestampMixin, Base):

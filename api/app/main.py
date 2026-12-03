@@ -19,7 +19,7 @@ from app.modules.doctors.controllers import router as doctor_router
 from app.modules.clinical.controllers import router as clinical_router
 from app.modules.appointments.controllers import router as appointments_router
 from app.modules.billing.controllers import router as billing_router
-# from app.modules.treatment_plans.controllers import router as treatment_plans_router
+from app.modules.treatment_plans.controllers import router as treatment_plans_router
 
 
 setup_logging()
@@ -89,4 +89,4 @@ app.include_router(doctor_router)
 app.include_router(clinical_router)
 app.include_router(billing_router)
 app.include_router(appointments_router)
-# app.include_router(treatment_plans_router)
+app.include_router(treatment_plans_router)

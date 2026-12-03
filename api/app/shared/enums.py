@@ -23,7 +23,6 @@ class OdontogramEntryType(StrEnum):
 
 
 class TreatmentPlanStatus(StrEnum):
-    DRAFT = "DRAFT"
     ACTIVE = "ACTIVE"
     COMPLETED = "COMPLETED"
     CANCELLED = "CANCELLED"
@@ -58,11 +57,30 @@ class TriagePriority(StrEnum):
 
 class PaymentMethod(StrEnum):
     CASH = "CASH"
-    TRANSFER = "TRANSFER"
-    CARD = "CARD"
-    ZELLE = "ZELLE"
     MOBILE_PAYMENT = "MOBILE_PAYMENT"
+    POS_CARD = "POS_CARD"
+    BANK_TRANSFER = "BANK_TRANSFER"
+    OTHER = "OTHER"
 
+
+class PaymentStatus(StrEnum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
+class BillingTargetType(StrEnum):
+    CHARGE = "CHARGE"
+    CREDIT = "CREDIT"
+
+class BillingSourceType(StrEnum):
+    APPOINTMENT = "APPOINTMENT"
+    TREATMENT_PLAN = "TREATMENT_PLAN"
+
+class PaymentCoverageStatus(StrEnum):
+    UNPAID = "UNPAID"
+    PARTIAL = "PARTIAL"
+    PAID = "PAID"
 
 class ReminderType(StrEnum):
     BEFORE_24H = "24H_BEFORE"
